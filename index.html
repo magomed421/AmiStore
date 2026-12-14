@@ -1,0 +1,973 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#edf2f6">
+  <meta name="description" content="AmiStore — шоколадные пончики-шарики с фруктовой начинкой.">
+  <title>AmiStore — шоколадные пончики с фруктовой начинкой</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --cream: #edf2f6;
+      --paper: #f8fafc;
+      --ink: #17283a;
+      --muted: #647487;
+      --cocoa: #365875;
+      --cocoa-deep: #142d45;
+      --berry: #527b9d;
+      --line: rgba(31, 56, 78, .14);
+      --ease: cubic-bezier(.2, .8, .2, 1);
+      --shadow: 0 24px 70px rgba(17, 39, 59, .13);
+      --surface: rgba(248, 250, 252, .82);
+      --surface-2: #e2eaf1;
+      --surface-edge: rgba(36, 67, 91, .13);
+      --surface-glow: rgba(255,255,255,.62);
+      --footer: #10253a;
+      --footer-text: #dae5ef;
+      --soft-accent: #d3e1ec;
+    }
+    [data-theme="night"] {
+      color-scheme: dark;
+      --cream: #091522;
+      --paper: #101f2e;
+      --ink: #e8f0f7;
+      --muted: #9eafbf;
+      --cocoa: #8faeca;
+      --cocoa-deep: #d1e2f1;
+      --berry: #91b6d4;
+      --line: rgba(190, 213, 232, .13);
+      --shadow: 0 28px 80px rgba(0, 0, 0, .28);
+      --surface: rgba(18, 35, 51, .84);
+      --surface-2: #13283b;
+      --surface-edge: rgba(168, 198, 222, .14);
+      --surface-glow: rgba(184, 213, 235, .09);
+      --footer: #050e17;
+      --footer-text: #d7e4ef;
+      --soft-accent: #1a344b;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+    body {
+      margin: 0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: "DM Sans", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    body.locked { overflow: hidden; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+    img { display: block; max-width: 100%; }
+    ::selection { background: #d7a49a; color: #2e201b; }
+
+    .announcement {
+      min-height: 34px; display: flex; justify-content: center; align-items: center;
+      padding: 8px 18px; background: var(--cocoa-deep); color: #f9eee2;
+      text-align: center; font-size: 10px; letter-spacing: .19em; text-transform: uppercase;
+    }
+    .site-header {
+      height: 82px; padding: 0 clamp(22px, 6vw, 92px); display: flex; align-items: center;
+      justify-content: space-between; gap: 30px; border-bottom: 1px solid var(--line);
+      background: rgba(246, 241, 233, .87); backdrop-filter: blur(18px);
+      position: sticky; top: 0; z-index: 20;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 11px; flex-shrink: 0; }
+    .brand-mark {
+      width: 35px; height: 35px; border: 1px solid var(--cocoa); border-radius: 50%;
+      display: grid; place-items: center; color: var(--cocoa); font-family: "Playfair Display", serif;
+      font-size: 21px; line-height: 1; transform: rotate(-12deg);
+    }
+    .brand-name { font-size: 20px; letter-spacing: .19em; font-weight: 700; }
+    .brand-name span { color: var(--berry); }
+    .nav { display: flex; align-items: center; gap: clamp(22px, 3.3vw, 52px); margin-left: auto; margin-right: auto; }
+    .nav a { font-size: 12px; color: #66564d; transition: color .35s var(--ease); position: relative; }
+    .nav a::after { content: ""; position: absolute; left: 0; right: 100%; bottom: -7px; height: 1px; background: var(--berry); transition: right .4s var(--ease); }
+    .nav a:hover { color: var(--berry); }
+    .nav a:hover::after { right: 0; }
+    .header-actions { display: flex; align-items: center; gap: 13px; }
+    .cart-button {
+      border: 1px solid var(--line); background: transparent; padding: 10px 15px; border-radius: 99px;
+      display: flex; align-items: center; gap: 12px; color: var(--ink); cursor: pointer;
+      font-size: 11px; transition: background .35s var(--ease), color .35s var(--ease), border .35s var(--ease), transform .35s var(--ease);
+    }
+    .cart-button:hover { background: var(--cocoa-deep); color: white; border-color: var(--cocoa-deep); transform: translateY(-2px); }
+    .cart-count { min-width: 20px; height: 20px; padding: 0 5px; background: var(--berry); border-radius: 50px; display: grid; place-items: center; color: white; font-size: 10px; }
+    .menu-button { display: none; width: 42px; height: 42px; border: 1px solid var(--line); background: transparent; border-radius: 50%; cursor: pointer; color: var(--ink); }
+
+    .hero {
+      min-height: 660px; padding: 76px clamp(22px, 8.5vw, 132px) 82px; display: grid;
+      grid-template-columns: minmax(0, .92fr) minmax(420px, 1.08fr); align-items: center; gap: clamp(34px, 6vw, 92px);
+      position: relative; isolation: isolate;
+    }
+    .hero::before { content: ""; position: absolute; width: 490px; height: 490px; border-radius: 50%; background: #e9dfd1; right: 7%; top: 13%; z-index: -1; opacity: .6; }
+    .eyebrow { display: flex; align-items: center; gap: 12px; color: var(--berry); text-transform: uppercase; letter-spacing: .2em; font-size: 10px; font-weight: 700; }
+    .eyebrow::before { content: ""; width: 29px; height: 1px; background: var(--berry); }
+    .hero h1 { margin: 23px 0 22px; max-width: 640px; font-family: "Playfair Display", serif; font-size: clamp(50px, 6.3vw, 88px); font-weight: 500; line-height: .99; letter-spacing: -.055em; }
+    .hero h1 em { color: var(--berry); font-weight: 500; }
+    .hero-copy { max-width: 400px; color: var(--muted); line-height: 1.85; font-size: 14px; }
+    .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 24px; margin-top: 34px; }
+    .button-primary {
+      min-height: 52px; border: 1px solid var(--cocoa-deep); padding: 0 25px; border-radius: 99px;
+      background: var(--cocoa-deep); color: #fff9f2; display: inline-flex; align-items: center; gap: 27px;
+      font-size: 11px; cursor: pointer; transition: transform .45s var(--ease), box-shadow .45s var(--ease), background .35s;
+    }
+    .button-primary:hover { transform: translateY(-4px); box-shadow: 0 15px 28px rgba(50, 29, 23, .18); background: #59382b; }
+    .button-primary .arrow { font-size: 17px; transition: transform .35s var(--ease); }
+    .button-primary:hover .arrow { transform: translateX(5px); }
+    .text-link { font-size: 11px; border-bottom: 1px solid #bca99a; padding-bottom: 5px; transition: color .3s, border-color .3s; }
+    .text-link:hover { color: var(--berry); border-color: var(--berry); }
+    .hero-note { display: flex; gap: 13px; align-items: center; margin-top: 58px; color: var(--muted); font-size: 10px; letter-spacing: .04em; }
+    .hero-note strong { color: var(--cocoa); display: block; font-size: 11px; font-weight: 600; margin-bottom: 4px; }
+    .note-dot { width: 36px; height: 36px; border-radius: 50%; border: 1px solid #d5c6b7; display: grid; place-items: center; color: var(--berry); font-size: 16px; }
+    .hero-visual { position: relative; max-width: 630px; width: 100%; justify-self: center; }
+    .hero-photo-wrap { width: 100%; aspect-ratio: 1 / .87; overflow: hidden; border-radius: 49% 51% 47% 53% / 48% 45% 55% 52%; transform: rotate(2deg); box-shadow: var(--shadow); background: #e3d6c6; }
+    .hero-photo-wrap img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.025); transition: transform 1.1s var(--ease); }
+    .hero-visual:hover .hero-photo-wrap img { transform: scale(1.08); }
+    .hero-sticker { position: absolute; left: -27px; top: 10%; width: 112px; height: 112px; border-radius: 50%; background: #e9c2a8; color: #5a392c; display: grid; place-items: center; text-align: center; font-family: "Playfair Display", serif; font-size: 18px; line-height: 1.05; transform: rotate(-12deg); box-shadow: 0 12px 30px rgba(75, 43, 28, .12); }
+    .hero-caption { position: absolute; right: -25px; bottom: 8%; background: var(--paper); padding: 15px 19px; box-shadow: 0 12px 36px rgba(64, 39, 27, .1); border-radius: 2px; transform: rotate(-3deg); }
+    .hero-caption small { display: block; color: var(--muted); font-size: 9px; letter-spacing: .13em; text-transform: uppercase; margin-bottom: 5px; }
+    .hero-caption strong { font-family: "Playfair Display", serif; font-weight: 500; font-size: 18px; }
+    .hero-orbit { position: absolute; right: -7%; top: -4%; font-family: "Playfair Display", serif; font-style: italic; color: #a48d7a; font-size: 16px; transform: rotate(10deg); }
+
+
+    .section { padding: 112px clamp(22px, 8.5vw, 132px); }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 28px; margin-bottom: 43px; }
+    .section-kicker { color: var(--berry); font-size: 10px; text-transform: uppercase; letter-spacing: .2em; font-weight: 700; }
+    .section-heading h2 { font-family: "Playfair Display", serif; font-weight: 500; font-size: clamp(39px, 4.5vw, 60px); line-height: 1; letter-spacing: -.045em; margin: 13px 0 0; }
+    .section-heading p { max-width: 270px; margin: 0 0 3px; color: var(--muted); font-size: 12px; line-height: 1.8; }
+    .filters { display: flex; gap: 9px; flex-wrap: wrap; margin-bottom: 27px; }
+    .filter-chip { border: 1px solid #d9cfc3; color: #76665d; padding: 10px 17px; background: transparent; border-radius: 99px; font-size: 10px; cursor: pointer; transition: all .35s var(--ease); }
+    .filter-chip:hover, .filter-chip.active { background: var(--cocoa-deep); border-color: var(--cocoa-deep); color: white; transform: translateY(-2px); }
+    .product-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 17px; align-items: start; }
+    .product-card {
+      min-width: 0; padding: 10px 10px 17px; background: rgba(255,253,249,.7); border: 1px solid rgba(75, 52, 39, .07);
+      position: relative; transition: transform .7s var(--ease), box-shadow .7s var(--ease), background .5s var(--ease), border-color .5s;
+      transform-origin: center top; z-index: 1;
+    }
+    .product-photo { position: relative; overflow: hidden; aspect-ratio: 1 / 1.08; background: #e8ded1; }
+    .product-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease), filter .7s var(--ease); }
+    .product-label { position: absolute; top: 12px; left: 12px; padding: 7px 10px; background: rgba(255,253,249,.9); color: #694d3e; font-size: 9px; letter-spacing: .08em; backdrop-filter: blur(8px); }
+    .quick-add { position: absolute; right: 12px; bottom: 12px; width: 42px; height: 42px; border: 0; border-radius: 50%; background: var(--cocoa-deep); color: white; font-size: 23px; line-height: 1; cursor: pointer; transition: transform .45s var(--ease), background .35s, box-shadow .45s; box-shadow: 0 7px 20px rgba(40,24,17,.19); }
+    .quick-add:hover { transform: rotate(90deg) scale(1.08); background: var(--berry); }
+    .product-info { padding: 17px 9px 0; }
+    .product-topline { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+    .product-name { font-family: "Playfair Display", serif; font-size: 21px; font-weight: 500; line-height: 1.1; }
+    .product-price { color: var(--cocoa); font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .product-short { color: var(--muted); font-size: 10px; margin-top: 8px; line-height: 1.6; }
+    .product-extra { max-height: 0; overflow: hidden; opacity: 0; padding-top: 0; color: #6f5b50; font-size: 10px; line-height: 1.7; transition: max-height .65s var(--ease), opacity .45s var(--ease), padding-top .65s var(--ease); }
+    .product-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 13px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .product-weight { color: #9b8b7e; font-size: 9px; letter-spacing: .04em; }
+    .details-link { border: 0; background: none; padding: 0; color: var(--berry); font-size: 10px; cursor: pointer; transition: letter-spacing .3s; }
+    .details-link:hover { letter-spacing: .05em; }
+    .product-card.is-hidden { display: none; }
+    @media (hover: hover) and (pointer: fine) {
+      .product-card:hover { transform: translateY(-9px) scale(1.015); background: var(--paper); box-shadow: 0 22px 48px rgba(65, 41, 28, .13); border-color: rgba(75,52,39,.11); z-index: 4; }
+      .product-card:hover .product-photo img { transform: scale(1.09); }
+      .product-card:hover .product-extra { max-height: 90px; opacity: 1; padding-top: 11px; }
+      .product-card:hover .product-foot { border-color: rgba(189,91,88,.25); }
+    }
+
+    .quote-band { padding: 80px 24px 88px; background: var(--cocoa-deep); color: #f7eee3; text-align: center; position: relative; overflow: hidden; }
+    .quote-band::before, .quote-band::after { content: ""; position: absolute; border: 1px solid rgba(246, 231, 211, .13); border-radius: 50%; width: 360px; height: 360px; top: -230px; }
+    .quote-band::before { left: -80px; } .quote-band::after { right: -70px; top: 100px; }
+    .quote-band .section-kicker { color: #d89c8c; }
+    .quote-band h2 { max-width: 780px; margin: 20px auto 16px; font-family: "Playfair Display", serif; font-weight: 500; font-size: clamp(37px, 5.2vw, 66px); line-height: 1.08; letter-spacing: -.04em; }
+    .quote-band h2 em { color: #dcaa98; }
+    .quote-band p { color: #c4afa1; font-size: 12px; line-height: 1.8; max-width: 420px; margin: 0 auto; }
+
+    .story { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: clamp(42px, 8vw, 125px); align-items: center; }
+    .story-photo { position: relative; max-width: 540px; }
+    .story-photo img { width: 100%; aspect-ratio: 1 / 1.05; object-fit: cover; border-radius: 2px 2px 95px 2px; box-shadow: var(--shadow); }
+    .story-photo::after { content: "AmiStore"; position: absolute; right: -20px; bottom: 34px; background: #e9c2a8; color: #58392d; padding: 13px 19px; font-family: "Playfair Display", serif; font-style: italic; font-size: 15px; transform: rotate(-5deg); }
+    .story-copy h2 { font-family: "Playfair Display", serif; font-size: clamp(39px, 4.3vw, 58px); font-weight: 500; line-height: 1.04; letter-spacing: -.04em; margin: 17px 0 22px; }
+    .story-copy h2 em { color: var(--berry); }
+    .story-copy p { color: var(--muted); line-height: 1.95; font-size: 12px; max-width: 440px; }
+    .story-points { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 34px; }
+    .story-point { border-top: 1px solid #d9cec1; padding-top: 13px; }
+    .story-point strong { display: block; font-family: "Playfair Display", serif; font-weight: 500; font-size: 22px; margin-bottom: 5px; }
+    .story-point span { color: var(--muted); font-size: 10px; }
+
+    .steps { background: #eee6dc; }
+    .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; margin-top: 45px; }
+    .step { padding: 27px 25px 24px; background: rgba(255,253,249,.58); border: 1px solid rgba(75,52,39,.07); min-height: 185px; transition: transform .6s var(--ease), background .4s; }
+    .step:hover { transform: translateY(-7px); background: var(--paper); }
+    .step-number { color: var(--berry); font-family: "Playfair Display", serif; font-size: 20px; font-style: italic; }
+    .step h3 { font-family: "Playfair Display", serif; font-size: 25px; font-weight: 500; margin: 22px 0 8px; }
+    .step p { margin: 0; color: var(--muted); line-height: 1.7; font-size: 11px; max-width: 260px; }
+
+    .closing { padding: 100px 24px; text-align: center; }
+    .closing h2 { font-family: "Playfair Display", serif; font-size: clamp(40px, 5vw, 66px); line-height: 1; font-weight: 500; letter-spacing: -.045em; margin: 16px 0 22px; }
+    .closing p { color: var(--muted); font-size: 12px; margin: 0 auto 30px; max-width: 370px; line-height: 1.8; }
+    .site-footer { background: #2a1a15; color: #eae0d5; padding: 42px clamp(22px, 8.5vw, 132px) 24px; }
+    .footer-main { display: flex; align-items: start; justify-content: space-between; gap: 40px; padding-bottom: 40px; }
+    .footer-brand .brand-mark { border-color: #e4d7ca; color: #e4d7ca; }
+    .footer-brand .brand-name { color: #f7efe6; }
+    .footer-tagline { color: #a99588; font-size: 11px; line-height: 1.7; max-width: 230px; margin-top: 18px; }
+    .footer-links { display: flex; gap: clamp(28px, 6vw, 90px); }
+    .footer-col strong { display: block; color: #f0e2d4; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .16em; margin-bottom: 15px; }
+    .footer-col a, .footer-col span { display: block; color: #a99588; font-size: 10px; margin: 10px 0; transition: color .3s; }
+    .footer-col a:hover { color: white; }
+    .footer-bottom { border-top: 1px solid rgba(255,255,255,.12); padding-top: 18px; display: flex; justify-content: space-between; gap: 20px; color: #826f63; font-size: 9px; }
+
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .delay-1 { transition-delay: .08s; } .delay-2 { transition-delay: .16s; } .delay-3 { transition-delay: .24s; }
+
+    .overlay { position: fixed; inset: 0; background: rgba(30, 18, 13, .38); backdrop-filter: blur(5px); opacity: 0; visibility: hidden; transition: opacity .4s var(--ease), visibility .4s; z-index: 50; }
+    .overlay.open { opacity: 1; visibility: visible; }
+    .cart-drawer { position: fixed; z-index: 60; top: 0; right: 0; height: 100dvh; width: min(440px, 100%); background: var(--paper); transform: translateX(105%); transition: transform .65s var(--ease); display: flex; flex-direction: column; box-shadow: -20px 0 70px rgba(35,21,15,.13); }
+    .cart-drawer.open { transform: translateX(0); }
+    .drawer-head { padding: 28px 28px 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
+    .drawer-head h2 { font-family: "Playfair Display", serif; font-size: 31px; font-weight: 500; margin: 0; }
+    .close-button { width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 50%; background: transparent; cursor: pointer; color: var(--ink); font-size: 19px; transition: transform .35s, background .3s; }
+    .close-button:hover { transform: rotate(90deg); background: #f1e6dc; }
+    .cart-items { flex: 1; overflow: auto; padding: 12px 28px; -webkit-overflow-scrolling: touch; }
+    .empty-cart { min-height: 250px; display: grid; place-items: center; text-align: center; color: var(--muted); font-family: "Playfair Display", serif; font-size: 22px; line-height: 1.4; }
+    .cart-row { display: grid; grid-template-columns: 76px 1fr auto; gap: 13px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line); }
+    .cart-row img { width: 76px; height: 76px; object-fit: cover; }
+    .cart-row h3 { font-family: "Playfair Display", serif; font-size: 17px; font-weight: 500; margin: 0 0 5px; }
+    .cart-row small { color: var(--muted); font-size: 10px; }
+    .quantity { display: flex; align-items: center; gap: 9px; margin-top: 9px; }
+    .quantity button { border: 1px solid var(--line); width: 23px; height: 23px; border-radius: 50%; background: transparent; cursor: pointer; color: var(--ink); }
+    .quantity span { font-size: 10px; min-width: 12px; text-align: center; }
+    .cart-row-price { font-size: 11px; font-weight: 700; align-self: start; padding-top: 3px; white-space: nowrap; }
+    .drawer-bottom { padding: 20px 28px 28px; border-top: 1px solid var(--line); }
+    .subtotal { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 18px; }
+    .subtotal strong { font-size: 16px; }
+    .checkout-button { width: 100%; justify-content: space-between; }
+    .drawer-note { color: #9c8c80; font-size: 9px; line-height: 1.6; text-align: center; margin: 12px 8px 0; }
+
+    .detail-modal { position: fixed; z-index: 65; width: min(760px, calc(100% - 32px)); max-height: min(88dvh, 760px); overflow: auto; top: 50%; left: 50%; transform: translate(-50%, -46%) scale(.97); opacity: 0; visibility: hidden; background: var(--paper); box-shadow: 0 35px 100px rgba(25,15,10,.23); transition: transform .55s var(--ease), opacity .45s, visibility .45s; display: grid; grid-template-columns: 1fr 1fr; }
+    .detail-modal.open { transform: translate(-50%, -50%) scale(1); opacity: 1; visibility: visible; }
+    .detail-image { min-height: 420px; background: #e9dfd4; }
+    .detail-image img { width: 100%; height: 100%; object-fit: cover; }
+    .detail-content { padding: 45px 36px; align-self: center; }
+    .detail-content h2 { font-family: "Playfair Display", serif; font-size: 37px; font-weight: 500; line-height: 1.05; margin: 15px 0; }
+    .detail-content p { color: var(--muted); font-size: 12px; line-height: 1.85; }
+    .detail-content .detail-price { display: block; font-size: 17px; margin: 24px 0; }
+    .detail-close { position: absolute; right: 13px; top: 13px; }
+    .toast { position: fixed; left: 50%; bottom: 28px; z-index: 100; transform: translate(-50%, 25px); opacity: 0; visibility: hidden; padding: 13px 20px; background: var(--cocoa-deep); color: #fff8f1; font-size: 11px; box-shadow: 0 10px 30px rgba(35,21,15,.2); transition: all .45s var(--ease); max-width: calc(100% - 32px); text-align: center; }
+    .toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; }
+
+    @media (max-width: 1050px) {
+      .hero { grid-template-columns: minmax(0, .9fr) minmax(350px, 1fr); padding-left: 6vw; padding-right: 6vw; }
+      .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+      .product-card { padding: 11px 11px 18px; }
+      .product-extra { max-height: none; opacity: 1; padding-top: 10px; }
+    }
+    @media (max-width: 760px) {
+      .announcement { font-size: 8px; letter-spacing: .13em; min-height: 31px; }
+      .site-header { height: 70px; padding: 0 20px; }
+      .brand-name { font-size: 18px; }
+      .nav { display: none; position: absolute; left: 0; right: 0; top: 70px; background: rgba(246,241,233,.98); padding: 22px 24px 26px; border-bottom: 1px solid var(--line); flex-direction: column; align-items: start; gap: 20px; box-shadow: 0 18px 30px rgba(50,30,20,.08); }
+      .nav.open { display: flex; animation: menuIn .4s var(--ease) both; }
+      @keyframes menuIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+      .menu-button { display: grid; place-items: center; }
+      .cart-button { padding: 9px 11px; gap: 8px; font-size: 10px; }
+      .hero { padding: 58px 23px 68px; display: flex; flex-direction: column; align-items: stretch; gap: 40px; min-height: 0; }
+      .hero::before { width: 320px; height: 320px; right: -115px; top: 45%; }
+      .hero h1 { font-size: clamp(47px, 13vw, 70px); max-width: 580px; margin-top: 18px; }
+      .hero-copy { font-size: 13px; max-width: 340px; }
+      .hero-actions { gap: 19px; margin-top: 25px; }
+      .hero-note { margin-top: 32px; }
+      .hero-visual { width: min(100%, 520px); margin: 0 auto; }
+      .hero-sticker { width: 88px; height: 88px; left: -3px; font-size: 15px; }
+      .hero-caption { right: -2px; bottom: 4%; padding: 12px 15px; }
+      .hero-caption strong { font-size: 15px; }
+      .hero-orbit { right: 0; top: -7%; font-size: 12px; }
+      .section { padding: 78px 22px; }
+      .section-heading { display: block; margin-bottom: 30px; }
+      .section-heading p { margin-top: 16px; }
+      .section-heading h2 { font-size: 46px; }
+      .product-grid { gap: 13px; }
+      .product-card { padding: 7px 7px 13px; }
+      .product-photo { aspect-ratio: 1 / 1; }
+      .product-label { top: 7px; left: 7px; padding: 6px 7px; font-size: 8px; }
+      .quick-add { width: 34px; height: 34px; right: 7px; bottom: 7px; font-size: 20px; }
+      .product-info { padding: 12px 5px 0; }
+      .product-name { font-size: 18px; }
+      .product-price { font-size: 10px; }
+      .product-short { font-size: 9px; }
+      .product-extra { font-size: 9px; }
+      .product-foot { margin-top: 10px; padding-top: 10px; }
+      .details-link { font-size: 9px; }
+      .product-weight { font-size: 8px; }
+      .quote-band { padding: 72px 22px; }
+      .story { grid-template-columns: 1fr; gap: 48px; }
+      .story-photo { width: calc(100% - 12px); }
+      .story-photo::after { right: -10px; }
+      .story-copy h2 { font-size: 47px; }
+      .steps-grid { grid-template-columns: 1fr; gap: 12px; margin-top: 30px; }
+      .step { min-height: 0; padding: 22px; }
+      .step h3 { margin-top: 14px; }
+      .closing { padding: 78px 22px; }
+      .footer-main { flex-direction: column; }
+      .footer-links { width: 100%; justify-content: space-between; gap: 22px; }
+      .footer-bottom { flex-direction: column; gap: 8px; }
+      .detail-modal { grid-template-columns: 1fr; width: min(500px, calc(100% - 24px)); max-height: 90dvh; }
+      .detail-image { min-height: 230px; max-height: 270px; }
+      .detail-content { padding: 27px 25px 30px; }
+      .detail-content h2 { font-size: 31px; }
+      .detail-content .detail-price { margin: 17px 0; }
+      .detail-close { background: rgba(255,253,249,.9); }
+    }
+    @media (max-width: 390px) {
+      .cart-button { font-size: 0; gap: 7px; }
+      .cart-count { font-size: 10px; }
+      .product-grid { grid-template-columns: 1fr 1fr; }
+      .product-name { font-size: 16px; }
+      .hero h1 { font-size: 46px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+
+    /* AmiStore: fluid product surfaces and automatic day/night palette */
+    html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+    body { background: var(--cream); color: var(--ink); transition: background-color .9s ease, color .9s ease; }
+    .announcement { background: var(--footer); color: var(--footer-text); }
+    .site-header { background: color-mix(in srgb, var(--cream) 88%, transparent); border-color: var(--line); transition: background .8s ease, border-color .8s ease; }
+    .brand-mark { border-color: var(--cocoa); color: var(--cocoa); }
+    .brand-name { color: var(--ink); letter-spacing: .12em; }
+    .brand-name span { color: var(--berry); }
+    .nav a { color: var(--muted); }
+    .header-actions { gap: 10px; }
+    .language-wrap { display: inline-flex; align-items: center; }
+    .language-select { appearance: none; -webkit-appearance: none; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); min-width: 52px; height: 39px; padding: 0 23px 0 12px; font: 600 10px "DM Sans", sans-serif; letter-spacing: .08em; cursor: pointer; outline: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%237b8b9b' stroke-width='1.3'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center; transition: border-color .3s ease, background-color .3s ease; }
+    .language-select:hover { border-color: var(--berry); }
+    .language-select:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--berry); outline-offset: 3px; }
+    .cart-button, .menu-button { color: var(--ink); border-color: var(--line); }
+    .cart-button:hover { background: var(--cocoa-deep); color: var(--cream); border-color: var(--cocoa-deep); transform: none; }
+    .cart-count { background: var(--berry); color: #fff; }
+    .menu-button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+    .hero::before { background: var(--surface-2); opacity: .8; }
+    .hero h1 em, .story-copy h2 em { color: var(--berry); }
+    .note-dot { border-color: var(--line); color: var(--berry); }
+    .note-dot svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.25; stroke-linecap: round; }
+    .hero-caption { background: var(--paper); color: var(--ink); }
+    .hero-caption small, .hero-copy, .section-heading p, .story-copy p, .closing p { color: var(--muted); }
+    .hero-sticker { background: var(--soft-accent); color: var(--ink); }
+    .button-primary { background: var(--cocoa-deep); color: var(--cream); border-color: var(--cocoa-deep); transition: background .45s ease, color .45s ease, box-shadow .45s ease; }
+    .button-primary:hover { transform: none; box-shadow: 0 12px 30px rgba(15, 36, 54, .18); background: var(--berry); border-color: var(--berry); }
+    .button-primary .arrow { display: inline-flex; align-items: center; transition: transform .35s ease; }
+    .button-primary .arrow svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+    .button-primary:hover .arrow { transform: translate(2px, -2px); }
+    .text-link, .details-link { color: var(--berry); }
+    .section-kicker, .eyebrow, .section-kicker { color: var(--berry); }
+    .section-heading h2, .story-copy h2, .closing h2, .step h3 { color: var(--ink); }
+    .filters { gap: 10px; }
+    .filter-chip { border-color: var(--line); color: var(--muted); transition: color .35s ease, background .35s ease, border-color .35s ease; }
+    .filter-chip:hover, .filter-chip.active { background: var(--cocoa-deep); border-color: var(--cocoa-deep); color: var(--cream); transform: none; }
+    .product-grid { gap: 30px 34px; }
+    .product-card { min-width: 0; padding: 10px 10px 16px; border: 0; background: transparent; position: relative; isolation: isolate; overflow: visible; transform: translateZ(0); }
+    .product-card::before { content: ""; position: absolute; z-index: -2; inset: 0; border: 1px solid var(--surface-edge); border-radius: 24px 20px 25px 19px / 18px 25px 19px 26px; background: radial-gradient(ellipse at var(--pointer-x, 50%) var(--pointer-y, 42%), var(--surface-glow) 0%, transparent 54%), linear-gradient(138deg, var(--surface-glow), transparent 44%, var(--surface)); box-shadow: 0 12px 36px rgba(13, 35, 54, .035); animation: softCurrent 12s ease-in-out infinite alternate; transition: inset .9s cubic-bezier(.2,.8,.2,1), border-radius 1.1s ease, box-shadow .8s ease, background .8s ease; }
+    .product-card::after { content: ""; pointer-events: none; position: absolute; z-index: -1; inset: 1px; border-radius: 24px 20px 25px 19px / 18px 25px 19px 26px; opacity: .34; background: linear-gradient(112deg, transparent 10%, var(--surface-glow) 42%, transparent 68%); background-size: 220% 100%; animation: liquidSheen 15s ease-in-out infinite; mix-blend-mode: screen; }
+    @keyframes softCurrent { 0% { border-radius: 24px 20px 25px 19px / 18px 25px 19px 26px; } 50% { border-radius: 19px 26px 20px 25px / 25px 18px 26px 19px; } 100% { border-radius: 26px 18px 23px 22px / 19px 26px 18px 25px; } }
+    @keyframes liquidSheen { 0%, 100% { background-position: 110% 0; opacity: .18; } 50% { background-position: -20% 0; opacity: .42; } }
+    .product-photo { border-radius: 17px 19px 16px 18px; overflow: hidden; aspect-ratio: 1 / 1.02; background: var(--surface-2); transition: border-radius 1s ease; }
+    .product-photo img { transition: transform 1.25s cubic-bezier(.2,.8,.2,1), filter .8s ease; }
+    .product-label { border-radius: 3px 8px 3px 8px; background: color-mix(in srgb, var(--paper) 88%, transparent); color: var(--ink); }
+    .product-info { padding: 18px 9px 0; }
+    .product-name { color: var(--ink); transition: filter .65s ease, letter-spacing .65s ease, color .65s ease; }
+    .product-price { color: var(--cocoa); }
+    .product-short, .product-extra, .product-weight { color: var(--muted); }
+    .product-extra { max-height: 0; opacity: 0; padding-top: 0; filter: blur(3px); transition: max-height .7s ease, opacity .65s ease, padding-top .7s ease, filter .7s ease; }
+    .product-foot { border-color: var(--line); }
+    .details-link { display: inline-flex; align-items: center; gap: 5px; letter-spacing: 0; transition: color .3s ease; }
+    .details-link:hover { letter-spacing: 0; color: var(--ink); }
+    .detail-arrow { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s ease; }
+    .details-link:hover .detail-arrow { transform: translate(2px,-2px); }
+    .quick-add { position: absolute; z-index: 6; right: -13px; top: 43%; bottom: auto; width: 43px; height: 43px; display: grid; place-items: center; border: 1px solid var(--surface-edge); background: var(--cocoa-deep); color: var(--cream); box-shadow: 0 10px 25px rgba(6, 21, 34, .2); transition: right .8s cubic-bezier(.2,.8,.2,1), top .8s cubic-bezier(.2,.8,.2,1), background .4s ease, box-shadow .5s ease; }
+    .quick-add svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.45; stroke-linecap: round; transition: transform .35s ease; }
+    .quick-add:hover { transform: none; background: var(--berry); box-shadow: 0 12px 30px rgba(6, 21, 34, .24); }
+    .quick-add:hover svg { transform: rotate(90deg); }
+    @media (hover: hover) and (pointer: fine) {
+      .product-card:hover { transform: translateY(-3px); background: transparent; box-shadow: none; border-color: transparent; z-index: 4; }
+      .product-card:hover::before { inset: -9px -12px -7px; border-radius: 30px 25px 34px 22px / 25px 34px 23px 30px; box-shadow: 0 22px 48px rgba(10, 30, 48, .13), inset 0 1px 0 var(--surface-glow); }
+      .product-card:hover::after { opacity: .58; }
+      .product-card:hover .product-photo { border-radius: 22px 17px 21px 16px; }
+      .product-card:hover .product-photo img { transform: scale(1.045); filter: saturate(1.04) contrast(1.02); }
+      .product-card:hover .product-name { filter: blur(.45px); letter-spacing: .012em; }
+      .product-card:hover .product-extra { max-height: 110px; opacity: 1; padding-top: 11px; filter: blur(0); }
+      .product-card:hover .product-foot { border-color: var(--line); }
+      .product-card:hover .quick-add { right: -24px; top: 47%; background: var(--berry); box-shadow: 0 15px 34px rgba(6, 21, 34, .24); }
+    }
+    .quote-band { background: var(--footer); color: var(--footer-text); }
+    .quote-band .section-kicker { color: var(--berry); }
+    .quote-band h2 em { color: var(--berry); }
+    .quote-band p { color: var(--muted); }
+    .story-photo::after { background: var(--soft-accent); color: var(--ink); }
+    .story-point { border-color: var(--line); }
+    .story-point strong { color: var(--ink); }
+    .steps { background: var(--surface-2); }
+    .step { background: var(--surface); border-color: var(--surface-edge); border-radius: 14px 11px 16px 12px; transition: background .55s ease, border-radius .8s ease, box-shadow .6s ease; }
+    .step:hover { transform: none; background: var(--paper); border-radius: 17px 13px 19px 14px; box-shadow: 0 15px 36px rgba(11, 34, 54, .08); }
+    .step p, .step-number { color: var(--muted); }
+    .site-footer { background: var(--footer); color: var(--footer-text); }
+    .footer-brand .brand-mark { border-color: var(--footer-text); color: var(--footer-text); }
+    .footer-brand .brand-name { color: var(--footer-text); }
+    .footer-tagline, .footer-col a, .footer-col span, .footer-bottom { color: var(--muted); }
+    .footer-col strong { color: var(--footer-text); }
+    .overlay { background: rgba(3, 10, 18, .52); }
+    .cart-drawer, .detail-modal { background: var(--paper); color: var(--ink); }
+    .drawer-head, .drawer-bottom, .cart-row { border-color: var(--line); }
+    .drawer-head h2, .cart-row h3, .detail-content h2 { color: var(--ink); }
+    .cart-row small, .drawer-note, .detail-content p { color: var(--muted); }
+    .cart-row img { border-radius: 8px; }
+    .close-button { border-color: var(--line); color: var(--ink); }
+    .close-button:hover { transform: rotate(35deg); background: var(--surface-2); }
+    .toast { background: var(--cocoa-deep); color: var(--cream); }
+    .reveal { opacity: 0; transform: translate3d(0, 18px, 0); filter: blur(1.4px); transition: opacity .95s cubic-bezier(.2,.8,.2,1), transform .95s cubic-bezier(.2,.8,.2,1), filter .95s ease; will-change: opacity, transform, filter; }
+    .reveal.visible { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); }
+    .is-hidden { display: none !important; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (max-width: 1050px) {
+      .product-grid { gap: 24px 28px; }
+      .quick-add { right: -7px; }
+      .product-extra { max-height: none; opacity: 1; padding-top: 10px; filter: none; }
+    }
+    @media (max-width: 760px) {
+      .site-header { padding: 0 16px; }
+      .brand-name { letter-spacing: .08em; font-size: 16px; }
+      .header-actions { gap: 7px; }
+      .language-select { height: 36px; min-width: 48px; padding-left: 9px; padding-right: 20px; font-size: 9px; background-position: right 6px center; }
+      .nav { background: var(--paper); border-color: var(--line); }
+      .product-grid { gap: 18px 16px; }
+      .product-card { padding: 7px 7px 13px; }
+      .quick-add { width: 36px; height: 36px; right: -4px; top: 40%; }
+      .quick-add svg { width: 16px; height: 16px; }
+      .product-photo { aspect-ratio: 1 / 1; }
+      .product-info { padding: 12px 4px 0; }
+      .product-name { font-size: 17px; }
+      .product-extra { font-size: 9px; }
+      .product-foot { margin-top: 10px; padding-top: 10px; }
+      .reveal { transform: translate3d(0, 12px, 0); filter: blur(.7px); }
+    }
+    @media (max-width: 390px) {
+      .cart-button { font-size: 0; }
+      .cart-label { display: none; }
+      .product-name { font-size: 15px; }
+      .product-card { padding-left: 5px; padding-right: 5px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto !important; }
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      .reveal { opacity: 1; transform: none; filter: none; }
+      .product-card::before, .product-card::after { animation: none !important; }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="announcement" data-i18n="announcement">СВЕЖАЯ ПАРТИЯ КАЖДЫЙ ДЕНЬ <span aria-hidden="true">&nbsp; · &nbsp;</span> ШОКОЛАД И НАСТОЯЩИЕ ФРУКТЫ</div>
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="AmiStore — на главную">
+      <span class="brand-mark">A</span><span class="brand-name">AMI<span>STORE</span></span>
+    </a>
+    <nav class="nav" id="siteNav">
+      <a href="#collection" data-i18n="navCollection">Коллекция</a>
+      <a href="#story" data-i18n="navStory">Наша идея</a>
+      <a href="#how" data-i18n="navHow">Как заказать</a>
+    </nav>
+    <div class="header-actions">
+      <label class="language-wrap" aria-label="Выбрать язык">
+        <span class="sr-only">Язык сайта</span>
+        <select class="language-select" id="languageSelect" aria-label="Язык сайта">
+          <option value="ru">RU</option><option value="be">BY</option><option value="ce">CE</option>
+        </select>
+      </label>
+      <button class="cart-button" id="openCart" type="button" aria-label="Открыть корзину"><span class="cart-label">Корзина</span><span class="cart-count" id="cartCount">0</span></button>
+      <button class="menu-button" id="menuButton" type="button" aria-label="Открыть меню" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-content reveal">
+        <div class="eyebrow" data-i18n="heroEyebrow">Маленькая кондитерская радость</div>
+        <h1 data-i18n="heroTitle">Маленькие пончики.<br><em>Большое</em><br>удовольствие.</h1>
+        <p class="hero-copy" data-i18n="heroCopy">Нежные пончики-шарики в тонком слое шоколада. Внутри — яркая фруктовая начинка, которая превращает каждый кусочек в маленькое открытие.</p>
+        <div class="hero-actions">
+          <a class="button-primary" href="#collection"><span data-i18n="heroCta">Выбрать вкус</span> <span class="arrow" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></svg></span></a>
+          <a class="text-link" href="#story" data-i18n="heroLink">В чём секрет?</a>
+        </div>
+        <div class="hero-note">
+          <span class="note-dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8v18.4M2.8 12h18.4M5.5 5.5l13 13m0-13-13 13"/></svg></span>
+          <span><strong data-i18n="noteTitle">Сделаны, чтобы делиться</strong><span class="note-copy" data-i18n="noteCopy">Или оставить все себе. Мы никому не скажем.</span></span>
+        </div>
+      </div>
+      <div class="hero-visual reveal delay-2">
+        <div class="hero-orbit" data-i18n="heroOrbit">a little bite of happiness</div>
+        <div class="hero-photo-wrap">
+          <img src="https://tb-static.uber.com/prod/image-proc/processed_images/458a7567184038e43892a157acb775c6/70aa2a4db7f990373ca9c376323e3dea.jpeg" alt="Небольшие шоколадные пончики-шарики с клубникой и голубикой" fetchpriority="high">
+        </div>
+        <div class="hero-sticker" data-i18n="sticker">made<br>with<br>choco</div>
+        <div class="hero-caption"><small data-i18n="captionSmall">любимый формат</small><strong data-i18n="captionTitle">one more, please</strong></div>
+      </div>
+    </section>
+
+    <section class="section" id="collection">
+      <div class="section-heading reveal">
+        <div><div class="section-kicker" data-i18n="collectionKicker">Найди свой любимый</div><h2 data-i18n="collectionTitle">Коллекция вкусов</h2></div>
+        <p data-i18n="collectionCopy">Каждый пончик — мягкий внутри, шоколадный снаружи и с фруктовым сердцем.</p>
+      </div>
+      <div class="filters reveal" role="group" aria-label="Фильтр вкусов">
+        <button class="filter-chip active" data-filter="all" type="button" data-i18n="filterAll">Все вкусы</button>
+        <button class="filter-chip" data-filter="berries" type="button" data-i18n="filterBerries">Ягодные</button>
+        <button class="filter-chip" data-filter="tropical" type="button" data-i18n="filterTropical">Тропические</button>
+        <button class="filter-chip" data-filter="classic" type="button" data-i18n="filterSoft">Нежные</button>
+      </div>
+      <div class="product-grid" id="productGrid">
+        <article class="product-card reveal" data-category="berries" data-product="strawberry">
+          <div class="product-photo">
+            <img src="https://tb-static.uber.com/prod/image-proc/processed_images/458a7567184038e43892a157acb775c6/70aa2a4db7f990373ca9c376323e3dea.jpeg" alt="Шоколадные шарики с клубникой и ягодами" loading="lazy">
+            <span class="product-label">БЕСТСЕЛЛЕР</span>
+            <button class="quick-add" type="button" data-add="strawberry" aria-label="Добавить Клубничный шёлк в корзину"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          </div>
+          <div class="product-info">
+            <div class="product-topline"><span class="product-name">Клубничный шёлк</span><span class="product-price">490 ₽</span></div>
+            <div class="product-short">Сочная клубника · молочный шоколад</div>
+            <div class="product-extra">Нежная клубничная сердцевина в тонком шоколадном покрытии с лёгкой ягодной кислинкой.</div>
+            <div class="product-foot"><span class="product-weight">6 штук · 180 г</span><button class="details-link" type="button" data-detail="strawberry">Подробнее <svg class="detail-arrow" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M5 4h9v9"/></svg></button></div>
+          </div>
+        </article>
+        <article class="product-card reveal delay-1" data-category="berries" data-product="blueberry">
+          <div class="product-photo">
+            <img src="https://images.squarespace-cdn.com/content/v1/504e4048c4aacfd8191d3c41/1605132350996-HZQ9FUPVL1LQGTG28S0B/Anju_Tofu_donuts_1_20190201.JPG" alt="Мини-пончики с ягодами на тёмной тарелке" loading="lazy">
+            <span class="product-label">ЯГОДНЫЙ МИКС</span>
+            <button class="quick-add" type="button" data-add="blueberry" aria-label="Добавить Черничный бархат в корзину"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          </div>
+          <div class="product-info">
+            <div class="product-topline"><span class="product-name">Черничный бархат</span><span class="product-price">520 ₽</span></div>
+            <div class="product-short">Голубика · тёмный шоколад</div>
+            <div class="product-extra">Глубокий вкус тёмного шоколада и мягкая начинка из спелой голубики.</div>
+            <div class="product-foot"><span class="product-weight">6 штук · 180 г</span><button class="details-link" type="button" data-detail="blueberry">Подробнее <svg class="detail-arrow" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M5 4h9v9"/></svg></button></div>
+          </div>
+        </article>
+        <article class="product-card reveal delay-2" data-category="tropical" data-product="mango">
+          <div class="product-photo">
+            <img src="https://imageproxy.wolt.com/venue/6698f0b4162adbf38eaa7001/1c70557c-44f3-11ef-ace7-069e4cb57037_img_2035.jpg" alt="Ассорти шоколадных пончиков-шариков с посыпками" loading="lazy">
+            <span class="product-label">СОЛНЕЧНЫЙ ВКУС</span>
+            <button class="quick-add" type="button" data-add="mango" aria-label="Добавить Манго-крем в корзину"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          </div>
+          <div class="product-info">
+            <div class="product-topline"><span class="product-name">Манго-крем</span><span class="product-price">540 ₽</span></div>
+            <div class="product-short">Манго · белый и молочный шоколад</div>
+            <div class="product-extra">Тропическая сладость манго и сливочное послевкусие шоколадной оболочки.</div>
+            <div class="product-foot"><span class="product-weight">6 штук · 180 г</span><button class="details-link" type="button" data-detail="mango">Подробнее <svg class="detail-arrow" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M5 4h9v9"/></svg></button></div>
+          </div>
+        </article>
+        <article class="product-card reveal delay-3" data-category="classic" data-product="raspberry">
+          <div class="product-photo">
+            <img src="https://cdn.website.dish.co/media/29/f3/9126899/Chhurrinos-IMG-2365-jpeg.jpg" alt="Шоколадные десертные шарики с ягодами" loading="lazy">
+            <span class="product-label">С ЛЁГКОЙ КИСЛИНКОЙ</span>
+            <button class="quick-add" type="button" data-add="raspberry" aria-label="Добавить Малиновый акцент в корзину"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          </div>
+          <div class="product-info">
+            <div class="product-topline"><span class="product-name">Малиновый акцент</span><span class="product-price">510 ₽</span></div>
+            <div class="product-short">Малина · насыщенный шоколад</div>
+            <div class="product-extra">Яркая малиновая начинка уравновешивает насыщенный вкус какао.</div>
+            <div class="product-foot"><span class="product-weight">6 штук · 180 г</span><button class="details-link" type="button" data-detail="raspberry">Подробнее <svg class="detail-arrow" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M5 4h9v9"/></svg></button></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="quote-band">
+      <div class="section-kicker reveal" data-i18n="quoteKicker">Маленький размер — большие чувства</div>
+      <h2 class="reveal delay-1" data-i18n="quoteTitle">Сначала слышно, как хрустит шоколад. Потом — <em>тишина.</em></h2>
+      <p class="reveal delay-2" data-i18n="quoteCopy">Потому что с первым кусочком разговоры обычно откладываются.</p>
+    </section>
+
+    <section class="section" id="story">
+      <div class="story">
+        <div class="story-photo reveal">
+          <img src="https://cdn-media.choiceqr.com/prod-eat-slodka-lokma/WietkqJ-KOPylI-LoSMBHF.jpeg" alt="Ассорти маленьких круглых пончиков с шоколадом и ягодами" loading="lazy">
+        </div>
+        <div class="story-copy reveal delay-1">
+          <div class="section-kicker">Всё начинается с начинки</div>
+          <h2>Снаружи — шоколад. <em>Внутри — фрукт.</em></h2>
+          <p class="story-paragraph-one">Мы вдохновились форматом маленьких пончиков-шариков: их удобно взять к кофе, положить в коробку для друзей или съесть по одному — хотя последнее редко получается.</p>
+          <p class="story-paragraph-two">В каждой версии мы соединяем мягкое тесто, фруктовую начинку и шоколадное покрытие. Никаких сложных форм — только маленькие круглые пончики и понятные вкусы.</p>
+          <div class="story-points">
+            <div class="story-point"><strong>01</strong><span data-story-point="1">Фруктовая начинка внутри</span></div>
+            <div class="story-point"><strong>02</strong><span data-story-point="2">Шоколад снаружи</span></div>
+            <div class="story-point"><strong>03</strong><span data-story-point="3">Удобный формат мини</span></div>
+            <div class="story-point"><strong>04</strong><span data-story-point="4">Свежесть маленьких партий</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section steps" id="how">
+      <div class="section-heading reveal">
+        <div><div class="section-kicker">Три простых шага</div><h2>Собери свою коробку</h2></div>
+        <p class="how-copy">Смешивай вкусы, выбирай любимые и устраивай маленький праздник без повода.</p>
+      </div>
+      <div class="steps-grid">
+        <article class="step reveal"><span class="step-number" data-i18n="stepOneNumber">01 / выбери</span><h3 data-i18n="stepOneTitle">Найди свой вкус</h3><p data-i18n="stepOneCopy">Клубника, голубика, манго или малина — можно не ограничиваться одним.</p></article>
+        <article class="step reveal delay-1"><span class="step-number" data-i18n="stepTwoNumber">02 / добавь</span><h3 data-i18n="stepTwoTitle">Собери коробку</h3><p data-i18n="stepTwoCopy">Нажми на плюс у понравившегося вкуса и проверь свою корзину.</p></article>
+        <article class="step reveal delay-2"><span class="step-number" data-i18n="stepThreeNumber">03 / наслаждайся</span><h3 data-i18n="stepThreeTitle">Лови момент</h3><p data-i18n="stepThreeCopy">Подай к кофе, поделись с близкими или оставь всю коробку себе.</p></article>
+      </div>
+    </section>
+
+    <section class="closing" id="order">
+      <div class="section-kicker reveal" data-i18n="closingKicker">Твой следующий любимый десерт</div>
+      <h2 class="reveal delay-1" data-i18n="closingTitle">Ну что, по<br><em>маленькому?</em></h2>
+      <p class="reveal delay-2" data-i18n="closingCopy">Выбери несколько вкусов и собери коробку, которая подходит именно под твоё настроение.</p>
+      <a class="button-primary reveal delay-3" href="#collection"><span data-i18n="closingCta">К коллекции</span> <span class="arrow" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></svg></span></a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-main">
+      <div class="footer-brand">
+        <a class="brand" href="#home"><span class="brand-mark">A</span><span class="brand-name">AMI<span>STORE</span></span></a>
+        <p class="footer-tagline">Маленькие шоколадные пончики с большим фруктовым характером.</p>
+      </div>
+      <div class="footer-links">
+        <div class="footer-col"><strong data-i18n="footerNav">Навигация</strong><a href="#collection" data-i18n="navCollection">Коллекция</a><a href="#story" data-i18n="navStory">Наша идея</a><a href="#how" data-i18n="navHow">Как заказать</a></div>
+        <div class="footer-col"><strong>На связи</strong><span class="footer-contact-line-one">Заказы и вопросы</span><span class="footer-contact-line-two">Добавить контактную почту</span><span class="footer-contact-line-three">График работы будет указан позже</span></div>
+      </div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 AmiStore · Концепт сайта</span><span>Фотографии: Uber Eats, Wolt, Epiphany Farms, Chhurrinos, ChoiceQR</span></div>
+  </footer>
+
+  <div class="overlay" id="overlay"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Корзина" aria-hidden="true">
+    <div class="drawer-head"><h2 data-i18n="cartTitle">Твоя коробка</h2><button class="close-button" id="closeCart" type="button" aria-label="Закрыть">×</button></div>
+    <div class="cart-items" id="cartItems"><div class="empty-cart"><span data-i18n="emptyCart">Здесь пока пусто.<br>Но это легко исправить.</span></div></div>
+    <div class="drawer-bottom">
+      <div class="subtotal"><span data-i18n="cartTotal">Итого</span><strong id="cartSubtotal">0 ₽</strong></div>
+      <button class="button-primary checkout-button" id="checkoutButton" type="button"><span data-i18n="checkout">Перейти к оформлению</span> <span class="arrow" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></svg></span></button>
+      <p class="drawer-note" data-i18n="cartNote">Демонстрационная корзина: реальная оплата и отправка заказа пока не подключены.</p>
+    </div>
+  </aside>
+
+  <section class="detail-modal" id="detailModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="detailTitle">
+    <button class="close-button detail-close" id="closeDetail" type="button" aria-label="Закрыть">×</button>
+    <div class="detail-image"><img id="detailImg" src="" alt=""></div>
+    <div class="detail-content"><div class="section-kicker" id="detailKicker">AmiStore · MINI DONUTS</div><h2 id="detailTitle"></h2><p id="detailDescription"></p><strong class="detail-price" id="detailPrice"></strong><button class="button-primary" id="detailAdd" type="button"><span data-i18n="addToBox">Добавить в коробку</span> <span class="arrow" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></svg></span></button></div>
+  </section>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const products = {
+        strawberry: {
+          id: 'strawberry', price: 490, category: 'berries', weight: '6 штук · 180 г',
+          image: 'https://tb-static.uber.com/prod/image-proc/processed_images/458a7567184038e43892a157acb775c6/70aa2a4db7f990373ca9c376323e3dea.jpeg',
+          translations: {
+            ru: { name: 'Клубничный шёлк', short: 'Сочная клубника · молочный шоколад', label: 'БЕСТСЕЛЛЕР', description: 'Нежная клубничная сердцевина в тонком шоколадном покрытии с лёгкой ягодной кислинкой.' },
+            be: { name: 'Клубнічны шоўк', short: 'Сакавітая клубніца · малочны шакалад', label: 'БЕСТСЭЛЕР', description: 'Пяшчотная клубнічная начынка ў тонкім шакаладным пакрыцці з лёгкай ягаднай кіслінкай.' },
+            ce: { name: 'Цӏазам а шоколад', short: 'Цӏазам · шоколад', label: 'Дукха харжина', description: 'Цӏазам а шоколад. Чоме ду.' }
+          }
+        },
+        blueberry: {
+          id: 'blueberry', price: 520, category: 'berries', weight: '6 штук · 180 г',
+          image: 'https://images.squarespace-cdn.com/content/v1/504e4048c4aacfd8191d3c41/1605132350996-HZQ9FUPVL1LQGTG28S0B/Anju_Tofu_donuts_1_20190201.JPG',
+          translations: {
+            ru: { name: 'Черничный бархат', short: 'Голубика · тёмный шоколад', label: 'ЯГОДНЫЙ МИКС', description: 'Глубокий вкус тёмного шоколада и мягкая начинка из спелой голубики.' },
+            be: { name: 'Чарнічны аксаміт', short: 'Буякі · цёмны шакалад', label: 'ЯГАДНЫ МІКС', description: 'Глыбокі смак цёмнага шакаладу і мяккая начынка са спелых буякоў.' },
+            ce: { name: '1аьржа бал', short: '1аьржа бал · шоколад', label: 'Бецан стомаш', description: '1аьржа бал а шоколад. Чоме ду.' }
+          }
+        },
+        mango: {
+          id: 'mango', price: 540, category: 'tropical', weight: '6 штук · 180 г',
+          image: 'https://imageproxy.wolt.com/venue/6698f0b4162adbf38eaa7001/1c70557c-44f3-11ef-ace7-069e4cb57037_img_2035.jpg',
+          translations: {
+            ru: { name: 'Манго-крем', short: 'Манго · белый и молочный шоколад', label: 'СОЛНЕЧНЫЙ ВКУС', description: 'Тропическая сладость манго и сливочное послевкусие шоколадной оболочки.' },
+            be: { name: 'Манга-крэм', short: 'Манга · белы і малочны шакалад', label: 'СОНЕЧНЫ СМАК', description: 'Трапічная салодкасць манга і сметанкавы смак шакаладнай абалонкі.' },
+            ce: { name: 'Манго-крем', short: 'Манго · шоколад', label: 'Чоме', description: 'Манго а шоколад. Чоме ду.' }
+          }
+        },
+        raspberry: {
+          id: 'raspberry', price: 510, category: 'classic', weight: '6 штук · 180 г',
+          image: 'https://cdn.website.dish.co/media/29/f3/9126899/Chhurrinos-IMG-2365-jpeg.jpg',
+          translations: {
+            ru: { name: 'Малиновый акцент', short: 'Малина · насыщенный шоколад', label: 'С ЛЁГКОЙ КИСЛИНКОЙ', description: 'Яркая малиновая начинка уравновешивает насыщенный вкус какао.' },
+            be: { name: 'Малінавы акцэнт', short: 'Маліна · насычаны шакалад', label: 'З ЛЁГКАЙ КІСЛІНКАЙ', description: 'Яркая малінавая начынка ўраўнаважвае насычаны смак какавы.' },
+            ce: { name: 'Цӏен комар', short: 'Цӏен комар · шоколад', label: 'Чомехь', description: 'Цӏен комар а шоколад. Чоме ду.' }
+          }
+        }
+      };
+
+      const ui = {
+        ru: {
+          announcement: 'СВЕЖАЯ ПАРТИЯ КАЖДЫЙ ДЕНЬ · ШОКОЛАД И НАСТОЯЩИЕ ФРУКТЫ', navCollection: 'Коллекция', navStory: 'Наша идея', navHow: 'Как заказать', cart: 'Корзина',
+          heroEyebrow: 'Маленькая кондитерская радость', heroTitle: 'Маленькие пончики.<br><em>Большое</em><br>удовольствие.', heroCopy: 'Нежные пончики-шарики в тонком слое шоколада. Внутри — яркая фруктовая начинка, которая превращает каждый кусочек в маленькое открытие.', heroCta: 'Выбрать вкус', heroLink: 'В чём секрет?', noteTitle: 'Сделаны, чтобы делиться', noteCopy: 'Или оставить все себе. Мы никому не скажем.', sticker: 'made<br>with<br>choco', captionSmall: 'любимый формат', captionTitle: 'ещё один, пожалуйста', heroOrbit: 'маленькая радость на каждый день',
+          collectionKicker: 'Найди свой любимый', collectionTitle: 'Коллекция вкусов', collectionCopy: 'Каждый пончик — мягкий внутри, шоколадный снаружи и с фруктовым сердцем.', filterAll: 'Все вкусы', filterBerries: 'Ягодные', filterTropical: 'Тропические', filterSoft: 'Нежные',
+          quoteKicker: 'Маленький размер — большие чувства', quoteTitle: 'Сначала слышно, как хрустит шоколад. Потом — <em>тишина.</em>', quoteCopy: 'Потому что с первым кусочком разговоры обычно откладываются.',
+          storyKicker: 'Всё начинается с начинки', storyTitle: 'Снаружи — шоколад.<br><em>Внутри — фрукт.</em>', storyCopy: 'Мы вдохновились форматом маленьких пончиков-шариков: их удобно взять к кофе, положить в коробку для друзей или съесть по одному — хотя последнее редко получается.', storyCopyTwo: 'В каждой версии мы соединяем мягкое тесто, фруктовую начинку и шоколадное покрытие. Никаких сложных форм — только маленькие круглые пончики и понятные вкусы.', storyPointOne: 'Фруктовая начинка внутри', storyPointTwo: 'Шоколад снаружи', storyPointThree: 'Удобный формат мини', storyPointFour: 'Свежесть маленьких партий', howKicker: 'Три простых шага', howTitle: 'Собери свою коробку', howCopy: 'Смешивай вкусы, выбирай любимые и устраивай маленький праздник без повода.', stepOneNumber: '01 / выбери', stepOneTitle: 'Найди свой вкус', stepOneCopy: 'Клубника, голубика, манго или малина — можно не ограничиваться одним.', stepTwoNumber: '02 / добавь', stepTwoTitle: 'Собери коробку', stepTwoCopy: 'Нажми на плюс у понравившегося вкуса и проверь свою корзину.', stepThreeNumber: '03 / наслаждайся', stepThreeTitle: 'Лови момент', stepThreeCopy: 'Подай к кофе, поделись с близкими или оставь всю коробку себе.',
+          closingKicker: 'Твой следующий любимый десерт', closingTitle: 'Ну что, по<br><em>маленькому?</em>', closingCopy: 'Выбери несколько вкусов и собери коробку, которая подходит именно под твоё настроение.', closingCta: 'К коллекции', footerTagline: 'Небольшие пончики-шарики, настоящий шоколад и фруктовая начинка.', footerNav: 'Навигация', footerContact: 'На связи', footerContactLine1: 'Заказы и вопросы', footerContactLine2: 'Добавить контактную почту', footerContactLine3: 'График работы будет указан позже', cartTitle: 'Твоя коробка', cartTotal: 'Итого', cartNote: 'Демонстрационная корзина: реальная оплата и отправка заказа пока не подключены.', checkout: 'Перейти к оформлению', addToBox: 'Добавить в коробку', emptyCart: 'Здесь пока пусто.<br>Но это легко исправить.', toastAdded: 'добавлен в коробку', toastEmpty: 'Сначала добавь пончики в коробку', toastDemo: 'Это демо-сайт — оформление заказа пока не подключено', details: 'Подробнее', addAria: 'Добавить', removeAria: 'Уменьшить количество', increaseAria: 'Увеличить количество'
+        },
+        be: {
+          announcement: 'СВЕЖАЯ ПАРТЫЯ КОЖНЫ ДЗЕНЬ · ШАКАЛАД І САПРАЎДНЫЯ САДАВІНА', navCollection: 'Калекцыя', navStory: 'Наша ідэя', navHow: 'Як замовіць', cart: 'Кошык',
+          heroEyebrow: 'Маленькая кандытарская радасць', heroTitle: 'Маленькія пончыкі.<br><em>Вялікае</em><br>задавальненне.', heroCopy: 'Пяшчотныя пончыкі-шарыкі ў тонкім слоі шакаладу. Унутры — яркая фруктовая начынка, якая ператварае кожны кавалачак у маленькае адкрыццё.', heroCta: 'Выбраць смак', heroLink: 'У чым сакрэт?', noteTitle: 'Створаны, каб дзяліцца', noteCopy: 'Або пакінь усё сабе. Нікому не скажам.', sticker: 'made<br>with<br>choco', captionSmall: 'любімы фармат', captionTitle: 'яшчэ адзін, калі ласка', heroOrbit: 'маленькая радасць на кожны дзень',
+          collectionKicker: 'Знайдзі свой любімы', collectionTitle: 'Калекцыя густаў', collectionCopy: 'Кожны пончык — мяккі ўнутры, шакаладны звонку і з фруктовым сэрцам.', filterAll: 'Усе смакі', filterBerries: 'Ягадныя', filterTropical: 'Трапічныя', filterSoft: 'Пяшчотныя',
+          quoteKicker: 'Маленькі памер — вялікія пачуцці', quoteTitle: 'Спачатку чуваць, як хрумсціць шакалад. Потым — <em>цішыня.</em>', quoteCopy: 'Бо з першым кавалачкам размовы звычайна адкладаюцца.',
+          storyKicker: 'Усё пачынаецца з начынкі', storyTitle: 'Звонку — шакалад.<br><em>Унутры — садавіна.</em>', storyCopy: 'Невялікія пончыкі-шарыкі зручна ўзяць да кавы, пакласці ў каробку для сяброў або з’есці па адным — хоць апошняе рэдка атрымліваецца.', storyCopyTwo: 'У кожным смаку мы спалучаем мяккае цеста, фруктовую начынку і шакаладнае пакрыццё. Толькі маленькія круглыя пончыкі і зразумелыя смакі.', storyPointOne: 'Фруктовая начынка ўнутры', storyPointTwo: 'Шакалад звонку', storyPointThree: 'Зручны міні-фармат', storyPointFour: 'Свежасць невялікіх партый', howKicker: 'Тры простыя крокі', howTitle: 'Збяры сваю каробку', howCopy: 'Спалучай смакі, выбірай любімыя і ладзь маленькае свята без нагоды.', stepOneNumber: '01 / выберы', stepOneTitle: 'Знайдзі свой смак', stepOneCopy: 'Клубніцы, буякі, манга ці маліна — можна не абмяжоўвацца адным.', stepTwoNumber: '02 / дадай', stepTwoTitle: 'Збяры каробку', stepTwoCopy: 'Націсні на плюс каля абранага смаку і правер свой кошык.', stepThreeNumber: '03 / смакуй', stepThreeTitle: 'Лаві момант', stepThreeCopy: 'Падай да кавы, падзяліся з блізкімі або пакінь усю каробку сабе.',
+          closingKicker: 'Твой наступны любімы дэсерт', closingTitle: 'Ну што, па<br><em>маленькім?</em>', closingCopy: 'Выберы некалькі густаў і збяры каробку пад свой настрой.', closingCta: 'Да калекцыі', footerTagline: 'Невялікія пончыкі-шарыкі, сапраўдны шакалад і фруктовая начынка.', footerNav: 'Навігацыя', footerContact: 'На сувязі', footerContactLine1: 'Заказы і пытанні', footerContactLine2: 'Дадаць кантактную пошту', footerContactLine3: 'Графік працы будзе пазней', cartTitle: 'Твая каробка', cartTotal: 'Разам', cartNote: 'Дэманстрацыйны кошык: аплата і адпраўка замовы пакуль не падключаныя.', checkout: 'Перайсці да афармлення', addToBox: 'Дадаць у каробку', emptyCart: 'Тут пакуль пуста.<br>Але гэта лёгка выправіць.', toastAdded: 'дададзены ў каробку', toastEmpty: 'Спачатку дадай пончыкі ў каробку', toastDemo: 'Гэта дэма-сайт — афармленне замовы пакуль не падключана', details: 'Падрабязней', addAria: 'Дадаць', removeAria: 'Паменшыць колькасць', increaseAria: 'Павялічыць колькасць'
+        },
+        ce: {
+          announcement: 'ШОКОЛАД · СТОМАШ · ЧОМЕ ПОНЧИКАШ', navCollection: 'Чемаш', navStory: 'Дийцар', navHow: 'Заказ ян', cart: 'Тускар',
+          heroEyebrow: 'Жима, чоме долу пончикаш', heroTitle: 'Жима пончикаш.<br><em>Шоколад</em><br>а стоьмаш.', heroCopy: 'Шоколадан пончикаш, юккъехь стоьмашца. Чомехь ду.', heroCta: 'Чам харжа', heroLink: 'ХӀунда чоме ду?', noteTitle: 'Накъосташца декъалахьа', noteCopy: 'Хьанна а латта мегар ду.', sticker: 'шоколад<br>а<br>стомаш', captionSmall: 'Чоме формат', captionTitle: 'Цхьа кхин', heroOrbit: 'Жима, чоме хӀума',
+          collectionKicker: 'Харжа хьан дика чам', collectionTitle: 'Чемаш', collectionCopy: 'Пончик: юккъехь мягкий, арахь шоколад, юккъехь стомаш.', filterAll: 'Массо чемаш', filterBerries: 'Бецан стомаш', filterTropical: 'Манго', filterSoft: 'Чоме',
+          quoteKicker: 'Жима пончик — чогӀа чам', quoteTitle: 'Шоколад а, стоьмаш а. ТӀаьхьа — <em>тишина.</em>', quoteCopy: 'Цхьа кус даккхича, дийцар дӀадаьлла.',
+          storyKicker: 'Тхан дийцар', storyTitle: 'Шоколад арахь.<br><em>Стоьмаш юккъехь.</em>', storyCopy: 'Пончикан арахь шоколад, юккъехь стоьмаш. Жима пончикаш, чоме ду.', storyCopyTwo: 'Шоколад а, стоьмаш а. Жима пончикаш, чоме ду.', storyPointOne: 'Стоьмаш юккъехь', storyPointTwo: 'Шоколад арахь', storyPointThree: 'Жима формат', storyPointFour: 'Керла пончикаш', howKicker: 'Кхо кадам', howTitle: 'Харжа а, хӀотта хьан тускар', howCopy: 'Харжа чемаш, тӀетоха тускар чу.', storyStatOne: 'цхьа тускар чохь', storyStatTwo: 'чоме хӀума',
+          howKicker: 'Кхо кадам', howTitle: 'Харжа а, хӀотта хьан тускар', stepOneNumber: '01 / харжа', stepOneTitle: 'Харжа чам', stepOneCopy: 'Цӏазам, 1аьржа бал, манго йа цӏен комар.', stepTwoNumber: '02 / тӀетоха', stepTwoTitle: 'Тускар кечде', stepTwoCopy: 'ТӀетоха плюс тӀе, тӀаккха хьажа тускарна.', stepThreeNumber: '03 / даа', stepThreeTitle: 'Чомехь даа', stepThreeCopy: 'Кофеца даа, накъосташца декъалахьа йа хьанна латта.',
+          closingKicker: 'Хьан керла чоме десерт', closingTitle: 'ХӀун ду, цхьа<br><em>жима?</em>', closingCopy: 'Харжа чемаш а, хӀотта хьан тускар.', closingCta: 'Чемашка', footerTagline: 'Жима пончикаш, шоколад а стоьмаш.', footerNav: 'Навигаци', footerContact: 'ГӀуллакх', footerContactLine1: 'Заказаш а, хаттарш а', footerContactLine2: 'E-mail тӀетоха', footerContactLine3: 'Белхан хан хьалха билгалъян', cartTitle: 'Хьан тускар', cartTotal: 'Йовхо', cartNote: 'Демонстрационни тускар: оплат а, заказ дӀаяхьар а хӀинца йоцуш ю.', checkout: 'Заказ кечдан', addToBox: 'Тускар чу тӀетоха', emptyCart: 'ХӀинца хӀума яц.<br>ТӀетоха мегар ду.', toastAdded: 'тускар чу тӀетохина', toastEmpty: 'Хьалха пончикаш тускар чу тӀетоха', toastDemo: 'Демо-сайт ю — заказ хӀинца йоцуш ю', details: 'Кхин дийца', addAria: 'ТӀетоха', removeAria: 'Кхин кӀезиг', increaseAria: 'Кхин дукха'
+        }
+      };
+
+      const cart = new Map();
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+      const overlay = $('#overlay');
+      const drawer = $('#cartDrawer');
+      const modal = $('#detailModal');
+      const toast = $('#toast');
+      let toastTimer;
+      let activeDetail = null;
+      let currentLanguage = 'ru';
+
+      const localizedProduct = (id) => products[id].translations[currentLanguage];
+      const formatPrice = (value) => `${value.toLocaleString(currentLanguage === 'be' ? 'be-BY' : 'ru-RU')} ₽`;
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+      }
+      function syncOverlay() {
+        const open = drawer.classList.contains('open') || modal.classList.contains('open');
+        overlay.classList.toggle('open', open);
+        document.body.classList.toggle('locked', open);
+      }
+      function openCart() {
+        closeDetail(false);
+        drawer.classList.add('open');
+        drawer.setAttribute('aria-hidden', 'false');
+        syncOverlay();
+        $('#closeCart').focus();
+      }
+      function closeCart() {
+        drawer.classList.remove('open');
+        drawer.setAttribute('aria-hidden', 'true');
+        syncOverlay();
+      }
+      function openDetail(id) {
+        const item = products[id];
+        if (!item) return;
+        const translation = localizedProduct(id);
+        activeDetail = id;
+        $('#detailImg').src = item.image;
+        $('#detailImg').alt = translation.name;
+        $('#detailTitle').textContent = translation.name;
+        $('#detailDescription').textContent = translation.description;
+        $('#detailPrice').textContent = `${formatPrice(item.price)} · ${item.weight}`;
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden', 'false');
+        syncOverlay();
+        $('#closeDetail').focus();
+      }
+      function closeDetail(updateOverlay = true) {
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+        if (updateOverlay) syncOverlay();
+      }
+      function addToCart(id) {
+        if (!products[id]) return;
+        cart.set(id, (cart.get(id) || 0) + 1);
+        renderCart();
+        showToast(`${localizedProduct(id).name} — ${ui[currentLanguage].toastAdded}`);
+      }
+      function changeQuantity(id, amount) {
+        const next = (cart.get(id) || 0) + amount;
+        if (next <= 0) cart.delete(id); else cart.set(id, next);
+        renderCart();
+      }
+      function renderCart() {
+        const items = [...cart.entries()];
+        const totalCount = items.reduce((sum, [, qty]) => sum + qty, 0);
+        const totalPrice = items.reduce((sum, [id, qty]) => sum + products[id].price * qty, 0);
+        $('#cartCount').textContent = totalCount;
+        $('#cartSubtotal').textContent = formatPrice(totalPrice);
+        if (!items.length) {
+          $('#cartItems').innerHTML = `<div class="empty-cart">${ui[currentLanguage].emptyCart}</div>`;
+          return;
+        }
+        $('#cartItems').innerHTML = items.map(([id, qty]) => {
+          const item = products[id];
+          const translated = localizedProduct(id);
+          return `<div class="cart-row">
+            <img src="${item.image}" alt="${translated.name}">
+            <div><h3>${translated.name}</h3><small>${item.weight}</small><div class="quantity"><button type="button" data-qty="-1" data-id="${id}" aria-label="${ui[currentLanguage].removeAria}">−</button><span>${qty}</span><button type="button" data-qty="1" data-id="${id}" aria-label="${ui[currentLanguage].increaseAria}">+</button></div></div>
+            <strong class="cart-row-price">${formatPrice(item.price * qty)}</strong>
+          </div>`;
+        }).join('');
+      }
+
+      function applyLanguage(language) {
+        currentLanguage = ui[language] ? language : 'ru';
+        const words = ui[currentLanguage];
+        document.documentElement.lang = currentLanguage === 'ce' ? 'ce' : currentLanguage;
+        const selectorMap = {
+          announcement: '.announcement', navCollection: '#siteNav a:nth-child(1)', navStory: '#siteNav a:nth-child(2)', navHow: '#siteNav a:nth-child(3)',
+          cart: '.cart-label', heroEyebrow: '.hero-content .eyebrow', heroTitle: '.hero-content h1', heroCopy: '.hero-copy', heroCta: '.hero-actions .button-primary span[data-i18n="heroCta"]', heroLink: '.hero-actions .text-link',
+          noteTitle: '.hero-note strong', noteCopy: '.note-copy', sticker: '.hero-sticker', captionSmall: '.hero-caption small', captionTitle: '.hero-caption strong', heroOrbit: '.hero-orbit',
+          collectionKicker: '#collection .section-kicker', collectionTitle: '#collection h2', collectionCopy: '#collection .section-heading p', filterAll: '[data-i18n="filterAll"]', filterBerries: '[data-i18n="filterBerries"]', filterTropical: '[data-i18n="filterTropical"]', filterSoft: '[data-i18n="filterSoft"]',
+          quoteKicker: '.quote-band .section-kicker', quoteTitle: '.quote-band h2', quoteCopy: '.quote-band p', storyKicker: '#story .section-kicker', storyTitle: '.story-copy h2', storyCopy: '.story-paragraph-one', storyCopyTwo: '.story-paragraph-two', storyPointOne: '[data-story-point="1"]', storyPointTwo: '[data-story-point="2"]', storyPointThree: '[data-story-point="3"]', storyPointFour: '[data-story-point="4"]',
+          howKicker: '#how .section-kicker', howTitle: '#how .section-heading h2', howCopy: '.how-copy', stepOneNumber: '.step:nth-child(1) .step-number', stepOneTitle: '.step:nth-child(1) h3', stepOneCopy: '.step:nth-child(1) p', stepTwoNumber: '.step:nth-child(2) .step-number', stepTwoTitle: '.step:nth-child(2) h3', stepTwoCopy: '.step:nth-child(2) p', stepThreeNumber: '.step:nth-child(3) .step-number', stepThreeTitle: '.step:nth-child(3) h3', stepThreeCopy: '.step:nth-child(3) p',
+          closingKicker: '.closing .section-kicker', closingTitle: '.closing h2', closingCopy: '.closing p', closingCta: '.closing a span[data-i18n="closingCta"]', footerTagline: '.footer-tagline', footerNav: '.footer-col:nth-child(1) strong', footerContact: '.footer-col:nth-child(2) strong', footerContactLine1: '.footer-contact-line-one', footerContactLine2: '.footer-contact-line-two', footerContactLine3: '.footer-contact-line-three', cartTitle: '.drawer-head h2', cartTotal: '.subtotal span', cartNote: '.drawer-note', checkout: '#checkoutButton span', addToBox: '#detailAdd span'
+        };
+        Object.entries(selectorMap).forEach(([key, selector]) => {
+          const element = $(selector);
+          if (element && words[key] !== undefined) element.innerHTML = words[key];
+        });
+        $$('.product-card').forEach(card => {
+          const id = card.dataset.product;
+          const product = products[id];
+          const translation = localizedProduct(id);
+          $('.product-name', card).textContent = translation.name;
+          $('.product-photo img', card).alt = translation.name;
+          $('.product-short', card).textContent = translation.short;
+          $('.product-extra', card).textContent = translation.description;
+          $('.product-label', card).textContent = translation.label;
+          const add = $('.quick-add', card);
+          add.setAttribute('aria-label', `${words.addAria}: ${translation.name}`);
+          const details = $('.details-link', card);
+          details.setAttribute('aria-label', `${words.details}: ${translation.name}`);
+          details.querySelector('svg').insertAdjacentText('beforebegin', words.details);
+          // Keep the label as a dedicated text node so repeated language changes never duplicate it.
+          [...details.childNodes].filter(node => node.nodeType === Node.TEXT_NODE).forEach(node => node.remove());
+          details.insertBefore(document.createTextNode(`${words.details} `), details.querySelector('svg'));
+        });
+        $$('.filter-chip').forEach(button => button.setAttribute('aria-pressed', String(button.classList.contains('active'))));
+        $('#languageSelect').value = currentLanguage;
+        $('#openCart').setAttribute('aria-label', words.cart);
+        $('.filters').setAttribute('aria-label', currentLanguage === 'be' ? 'Фільтр густаў' : currentLanguage === 'ce' ? 'Чемаш харжа' : 'Фильтр вкусов');
+        $('#cartDrawer').setAttribute('aria-label', words.cart);
+        $('.hero-photo-wrap img').alt = currentLanguage === 'be' ? 'Шакаладныя пончыкі-шарыкі з клубніцамі і буякамі' : currentLanguage === 'ce' ? 'Шоколадан пончикаш, цӏазам а стоьмашца' : 'Небольшие шоколадные пончики-шарики с клубникой и голубикой';
+        $('#detailKicker').textContent = 'AmiStore · MINI DONUTS';
+        $('#closeCart').setAttribute('aria-label', currentLanguage === 'be' ? 'Закрыць' : currentLanguage === 'ce' ? 'ДӀакъовла' : 'Закрыть');
+        $('#closeDetail').setAttribute('aria-label', currentLanguage === 'be' ? 'Закрыць' : currentLanguage === 'ce' ? 'ДӀакъовла' : 'Закрыть');
+        document.title = currentLanguage === 'ru' ? 'AmiStore — шоколадные пончики с фруктовой начинкой' : currentLanguage === 'be' ? 'AmiStore — шакаладныя пончыкі з фруктовай начынкай' : 'AmiStore — шоколадан пончикаш а стоьмаш';
+        try { localStorage.setItem('amiStoreLanguage', currentLanguage); } catch (_) { /* storage may be disabled */ }
+        renderCart();
+      }
+
+      function setAutomaticTheme() {
+        const now = new Date();
+        const hour = now.getHours(); // Device local time; its timezone is provided by the OS/browser.
+        const isDay = hour >= 7 && hour < 23;
+        document.documentElement.dataset.theme = isDay ? 'day' : 'night';
+        const themeColor = isDay ? '#edf2f6' : '#091522';
+        const meta = $('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', themeColor);
+        document.documentElement.style.colorScheme = isDay ? 'light' : 'dark';
+        document.documentElement.dataset.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'local';
+      }
+
+      // Move the add control into the gutter, outside the liquid surface itself.
+      $$('.quick-add').forEach(button => button.closest('.product-card').appendChild(button));
+
+      // A low-amplitude highlight follows the mouse like a gentle water reflection.
+      if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        $$('.product-card').forEach(card => {
+          card.addEventListener('pointermove', event => {
+            const rect = card.getBoundingClientRect();
+            const x = Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100));
+            const y = Math.max(0, Math.min(100, ((event.clientY - rect.top) / rect.height) * 100));
+            card.style.setProperty('--pointer-x', `${x.toFixed(1)}%`);
+            card.style.setProperty('--pointer-y', `${y.toFixed(1)}%`);
+          }, { passive: true });
+          card.addEventListener('pointerleave', () => {
+            card.style.setProperty('--pointer-x', '50%');
+            card.style.setProperty('--pointer-y', '42%');
+          }, { passive: true });
+        });
+      }
+
+      $('#openCart').addEventListener('click', openCart);
+      $('#closeCart').addEventListener('click', closeCart);
+      $('#closeDetail').addEventListener('click', () => closeDetail());
+      overlay.addEventListener('click', () => { closeCart(); closeDetail(); });
+      $('#productGrid').addEventListener('click', event => {
+        const addButton = event.target.closest('[data-add]');
+        const detailButton = event.target.closest('[data-detail]');
+        if (addButton) addToCart(addButton.dataset.add);
+        if (detailButton) openDetail(detailButton.dataset.detail);
+      });
+      $('#cartItems').addEventListener('click', event => {
+        const button = event.target.closest('[data-qty]');
+        if (button) changeQuantity(button.dataset.id, Number(button.dataset.qty));
+      });
+      $('#detailAdd').addEventListener('click', () => {
+        if (activeDetail) addToCart(activeDetail);
+        closeDetail();
+        openCart();
+      });
+      $('#checkoutButton').addEventListener('click', () => {
+        if (!cart.size) { showToast(ui[currentLanguage].toastEmpty); return; }
+        showToast(ui[currentLanguage].toastDemo);
+      });
+      $$('.filter-chip').forEach(button => button.addEventListener('click', () => {
+        $$('.filter-chip').forEach(item => { item.classList.remove('active'); item.setAttribute('aria-pressed', 'false'); });
+        button.classList.add('active');
+        button.setAttribute('aria-pressed', 'true');
+        const filter = button.dataset.filter;
+        $$('.product-card').forEach(card => {
+          const visible = filter === 'all' || card.dataset.category === filter;
+          card.classList.toggle('is-hidden', !visible);
+          if (visible) card.classList.add('visible');
+        });
+      }));
+      $('#languageSelect').addEventListener('change', event => applyLanguage(event.target.value));
+      $('#menuButton').addEventListener('click', () => {
+        const isOpen = $('#siteNav').classList.toggle('open');
+        $('#menuButton').setAttribute('aria-expanded', String(isOpen));
+        $('#menuButton').setAttribute('aria-label', isOpen ? (currentLanguage === 'be' ? 'Закрыць меню' : currentLanguage === 'ce' ? 'Меню дӀакъовла' : 'Закрыть меню') : (currentLanguage === 'be' ? 'Адкрыць меню' : currentLanguage === 'ce' ? 'Меню схьайаккха' : 'Открыть меню'));
+        $('#menuButton').innerHTML = isOpen ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+      });
+      $$('#siteNav a').forEach(link => link.addEventListener('click', () => {
+        $('#siteNav').classList.remove('open');
+        $('#menuButton').setAttribute('aria-expanded', 'false');
+        $('#menuButton').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+      }));
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') { closeCart(); closeDetail(); $('#siteNav').classList.remove('open'); }
+      });
+
+      // Reveal sections both on entry and re-entry, without scaling or changing layout size.
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if ('IntersectionObserver' in window && !reducedMotion) {
+        const observer = new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) entry.target.classList.add('visible');
+            else entry.target.classList.remove('visible');
+          });
+        }, { threshold: 0.06, rootMargin: '0px 0px -7% 0px' });
+        $$('.reveal').forEach(element => observer.observe(element));
+      } else {
+        $$('.reveal').forEach(element => element.classList.add('visible'));
+      }
+
+      setAutomaticTheme();
+      window.setInterval(setAutomaticTheme, 60 * 1000);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) setAutomaticTheme(); });
+      let savedLanguage = 'ru';
+      try { savedLanguage = localStorage.getItem('amiStoreLanguage') || 'ru'; } catch (_) { /* storage may be disabled */ }
+      applyLanguage(savedLanguage);
+      renderCart();
+    })();
+  </script>
+</body>
+</html>
